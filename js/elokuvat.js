@@ -23,6 +23,8 @@
 
         soitin = document.createElement('div');
         soitin.className = 'soitin';
+        soitin.setAttribute('role', 'region');
+        soitin.setAttribute('aria-label', nimi + ' video player');
 
         const kehys = document.createElement('div');
         kehys.className = 'kehys';
@@ -50,6 +52,9 @@
         sulkija.textContent = 'Close video';
         sulkija.addEventListener('click', () => sulje(true));
 
+        // Fokus siirtyy soittimen otsikkoon, jotta ruudunlukija ja näppäimistö pysyvät mukana
+        otsikko.tabIndex = -1;
+
         tiedot.append(otsikko, kuvaus, sulkija);
         soitin.append(kehys, tiedot);
         ruudukko.after(soitin);
@@ -61,7 +66,13 @@
             behavior: rauhallinen ? 'auto' : 'smooth',
             block: mobiili ? 'start' : 'nearest'
         });
+        otsikko.focus({ preventScroll: true });
     }
+
+    // Esc sulkee soittimen ja palauttaa fokuksen julisteeseen
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && soitin) sulje(true);
+    });
 
     kortit.forEach(kortti => {
         kortti.querySelector('.juliste').addEventListener('click', e => {

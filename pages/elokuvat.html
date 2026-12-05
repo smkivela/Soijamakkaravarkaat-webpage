@@ -2,19 +2,20 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Short films by Soijamakkaravarkaat.">
     <title>Films - Soijamakkaravarkaat</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
     <script src="../js/elokuvat.js" defer></script>
 </head>
 <body>
+    <a class="ohituslinkki" href="#pääsisältö">Skip to main content</a>
     <header id="ylätunniste">
-        <a class="logonavi" href="../index.html"><img class="logo-kuva" src="../kuvat/kasarilogo.png"
+        <a class="logonavi" href="../index.html"><img class="logo-kuva" src="../kuvat/kasarilogo.webp"
                     alt="Soijamakkaravarkaat" width="1200" height="600"></a>
         <nav aria-label="Main">
             <ul>
@@ -24,7 +25,7 @@
         </nav>
     </header>
 
-    <main id="pääsisältö">
+    <main id="pääsisältö" tabindex="-1">
         <h1 class="herootsikko">Films</h1>
         <p class="sivun-johdanto">Choose a poster to watch the film.</p>
 
@@ -33,27 +34,27 @@
         <div class="elokuvat">
             <article class="elokuva" data-video="r02ElmZQa0A" data-title="Lahja">
                 <a class="juliste" href="https://www.youtube.com/watch?v=r02ElmZQa0A">
-                    <img src="../kuvat/Juliste_Soijamakkaravarkaat_Lahja.jpg" alt="Poster of Lahja" loading="lazy">
+                    <img src="../kuvat/Juliste_Soijamakkaravarkaat_Lahja.webp" width="800" height="1133" alt="" loading="lazy">
                     
-                    <span class="visually-hidden">Play Lahja</span>
+                    <span class="visually-hidden">Watch Lahja</span>
                 </a>
                 <h2>Lahja</h2>
                 <p>Placeholder elokuvan kuvaukselle.</p>
             </article>
             <article class="elokuva" data-video="1y6P9NFJGNc" data-title="Valitsen sinut">
                 <a class="juliste" href="https://www.youtube.com/watch?v=1y6P9NFJGNc">
-                    <img src="../kuvat/Juliste_soijamakkaravarkaat_valitsen_sinut.jpg" alt="Poster of Valitsen sinut" loading="lazy">
+                    <img src="../kuvat/Juliste_soijamakkaravarkaat_valitsen_sinut.webp" width="709" height="1067" alt="" loading="lazy">
                     
-                    <span class="visually-hidden">Play Valitsen sinut</span>
+                    <span class="visually-hidden">Watch Valitsen sinut</span>
                 </a>
                 <h2>Valitsen sinut</h2>
                 <p>Placeholder elokuvan kuvaukselle.</p>
             </article>
             <article class="elokuva" data-video="xWi4Vn8nw5A" data-title="Kaikkien aikojen elokuva">
                 <a class="juliste" href="https://www.youtube.com/watch?v=xWi4Vn8nw5A">
-                    <img src="../kuvat/soijamakkaravarkaat_kaikkien_aikojen_elokuva.jpg" alt="Poster of Kaikkien aikojen elokuva" loading="lazy">
+                    <img src="../kuvat/soijamakkaravarkaat_kaikkien_aikojen_elokuva.webp" width="800" height="1186" alt="" loading="lazy">
                     
-                    <span class="visually-hidden">Play Kaikkien aikojen elokuva</span>
+                    <span class="visually-hidden">Watch Kaikkien aikojen elokuva</span>
                 </a>
                 <h2>Kaikkien aikojen elokuva</h2>
                 <p>Placeholder elokuvan kuvaukselle.</p>
@@ -65,7 +66,7 @@
         <h2>Get in touch</h2>
         <p>Got a project in mind? Let's talk.</p>
         <p><a href="mailto:hello@example.com" id="maili">hello@example.com</a></p>
-        <p class="tekijanoikeus"><em>&copy; 2026 Samuli Kivelä</em></p>
+        <p class="tekijanoikeus"><small>&copy; 2026 Samuli Kivelä</small></p>
     </footer>
 </body>
 </html>
