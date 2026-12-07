@@ -15,6 +15,8 @@
     --muste: #0b0710;
     --head: "Bricolage Grotesque", "Arial Narrow", Arial, sans-serif;
     --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    /* sarjakuvan BÄNG-tähti: julisteet ja tiimikuvat */
+    --bang: polygon(50.0% 0.0%, 58.7% 12.0%, 71.7% 5.0%, 74.3% 19.5%, 89.1% 18.8%, 85.1% 33.1%, 98.7% 38.9%, 89.0% 50.0%, 98.7% 61.1%, 85.1% 66.9%, 89.1% 81.2%, 74.3% 80.5%, 71.7% 95.0%, 58.7% 88.0%, 50.0% 100.0%, 41.3% 88.0%, 28.3% 95.0%, 25.7% 80.5%, 10.9% 81.2%, 14.9% 66.9%, 1.3% 61.1%, 11.0% 50.0%, 1.3% 38.9%, 14.9% 33.1%, 10.9% 18.8%, 25.7% 19.5%, 28.3% 5.0%, 41.3% 12.0%);
     color-scheme: dark;
 }
 *,
@@ -93,12 +95,20 @@ body.etusivu h1 {
     -webkit-text-fill-color: currentColor;
     text-shadow: 0 0 40px rgba(170, 192, 245, 0.35);
 }
+/* Alasivujen otsikot ovat piirrettyjä SVG-kuvia (kuvat/otsikot/), alt-teksti on otsikko */
 h1.herootsikko {
-    color: var(--punainen);
-    -webkit-text-fill-color: var(--punainen);
-    text-shadow: 3px 3px 0 rgba(209, 58, 8, 0.95),
-                 6px 6px 0 rgba(11, 7, 16, 0.9);
-    letter-spacing: 1rem;
+    margin: .5rem 0 1rem;
+    line-height: 0;
+    text-shadow: none;
+}
+h1.herootsikko img {
+    display: block;
+    width: auto;
+    height: clamp(4.5rem, 14vw, 8rem);
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left center;
+    rotate: -2deg;
 }
 .logo-rivi {
     display: block;
@@ -199,22 +209,27 @@ main:focus {
     outline: none;
 }
 
-/* Etusivun taustavideon tauko/toisto-nappi */
-.video-ohjain {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    z-index: 2;
-    padding: .35rem .8rem;
-    font: 600 .8rem var(--body);
-    color: var(--text);
-    background: rgba(11, 7, 16, .6);
-    border: 2px solid var(--keltainen);
-    cursor: pointer;
-}
-.video-ohjain:hover {
+/* Teemanvaihtonappi (js/teema.js), kasariteemassa pieni sarjakuvanappi */
+.teemanvaihto {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 50;
+    padding: .35rem .8rem .25rem;
+    font-family: "Bangers", var(--head);
+    font-size: 1rem;
+    letter-spacing: .05em;
     color: var(--muste);
     background: var(--keltainen);
+    border: 3px solid var(--muste);
+    box-shadow: 4px 4px 0 var(--muste);
+    rotate: -2deg;
+    cursor: pointer;
+}
+.teemanvaihto:hover {
+    background: #fff;
+    translate: -2px -2px;
+    box-shadow: 6px 6px 0 var(--muste);
 }
 
 /* yläosa ja valikko */
@@ -468,7 +483,6 @@ body.etusivu {
 /* "WATCH FILM!" sarjakuvan BÄNG-räjähdyksenä */
 .juliste::before,
 .juliste::after {
-    --bang: polygon(50.0% 0.0%, 58.7% 12.0%, 71.7% 5.0%, 74.3% 19.5%, 89.1% 18.8%, 85.1% 33.1%, 98.7% 38.9%, 89.0% 50.0%, 98.7% 61.1%, 85.1% 66.9%, 89.1% 81.2%, 74.3% 80.5%, 71.7% 95.0%, 58.7% 88.0%, 50.0% 100.0%, 41.3% 88.0%, 28.3% 95.0%, 25.7% 80.5%, 10.9% 81.2%, 14.9% 66.9%, 1.3% 61.1%, 11.0% 50.0%, 1.3% 38.9%, 14.9% 33.1%, 10.9% 18.8%, 25.7% 19.5%, 28.3% 5.0%, 41.3% 12.0%);
     position: absolute;
     top: 50%;
     left: 50%;
@@ -595,16 +609,29 @@ body.etusivu {
     gap: 2.5rem 1.5rem;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
+/* Tiimikuva: hahmo rajattuna ääriviivoja pitkin BÄNG-tähden edessä.
+   Lähtökohtaisesti musta siluetti, hoverissa (mobiilissa ruudun keskellä)
+   paljastuu oikea kuva. */
 .kuvakehys {
-    overflow: hidden;
+    position: relative;
+    isolation: isolate;
     aspect-ratio: 1 / 1;
-    background: var(--surface);
-    /* musta sarjakuvakehys erottaa kuvan oranssin ja sivun sinisen,
-       jotteivät vastavärit "vilise" toisiaan vasten */
-    border: 6px solid var(--muste);
-    border-radius: 0;
-    box-shadow: 6px 6px 0 var(--muste);
     margin-bottom: 1.2rem;
+}
+/* Sarjakuvaräjähdys hahmon takana: piilossa, räjähtää esiin paljastuksessa */
+.kuvakehys::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -2%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cpattern id='d' width='2.6' height='2.6' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='1.3' cy='1.3' r='.42' fill='%230b0710' fill-opacity='.22'/%3E%3C/pattern%3E%3C/defs%3E%3Cpolygon points='48.2,6.1 55.6,21.0 70.4,9.6 66.9,31.0 84.6,25.7 73.4,39.8 94.4,46.4 75.8,52.3 91.9,68.5 74.1,66.2 83.6,84.0 65.1,77.1 62.2,91.1 49.0,77.1 39.3,91.7 36.7,76.3 21.8,85.4 29.6,65.2 7.1,66.7 23.0,53.0 5.5,45.7 21.7,38.5 14.5,25.0 32.0,27.7 27.4,9.5 41.0,19.4' fill='%230b0710' transform='translate(2.4 3)'/%3E%3Cpolygon points='48.2,6.1 55.6,21.0 70.4,9.6 66.9,31.0 84.6,25.7 73.4,39.8 94.4,46.4 75.8,52.3 91.9,68.5 74.1,66.2 83.6,84.0 65.1,77.1 62.2,91.1 49.0,77.1 39.3,91.7 36.7,76.3 21.8,85.4 29.6,65.2 7.1,66.7 23.0,53.0 5.5,45.7 21.7,38.5 14.5,25.0 32.0,27.7 27.4,9.5 41.0,19.4' fill='%23f0d714' stroke='%230b0710' stroke-width='1.6' stroke-linejoin='miter'/%3E%3Cpolygon points='56.0,21.4 59.1,32.6 70.8,29.0 63.9,42.2 79.6,44.2 65.5,50.5 75.5,60.2 65.5,60.0 68.0,76.3 56.4,67.1 54.0,77.5 47.4,67.5 37.7,75.1 39.5,60.9 24.0,63.3 32.8,53.7 20.6,47.7 33.6,44.6 25.3,29.7 38.7,34.5 38.8,23.7 47.8,33.7' fill='%23ff8a00' stroke='%230b0710' stroke-width='1' stroke-linejoin='miter'/%3E%3Cpolygon points='47.7,34.2 51.9,41.1 58.3,34.6 56.5,45.2 65.0,44.4 61.0,50.2 67.1,56.6 57.7,56.2 57.7,65.8 51.2,59.5 47.4,67.5 44.6,58.7 37.9,60.8 40.0,53.4 32.2,48.7 40.8,45.8 38.0,38.6 46.0,41.6' fill='%23ff2200' stroke='%230b0710' stroke-width='.8' stroke-linejoin='miter'/%3E%3Cpolygon points='48.2,6.1 55.6,21.0 70.4,9.6 66.9,31.0 84.6,25.7 73.4,39.8 94.4,46.4 75.8,52.3 91.9,68.5 74.1,66.2 83.6,84.0 65.1,77.1 62.2,91.1 49.0,77.1 39.3,91.7 36.7,76.3 21.8,85.4 29.6,65.2 7.1,66.7 23.0,53.0 5.5,45.7 21.7,38.5 14.5,25.0 32.0,27.7 27.4,9.5 41.0,19.4' fill='url(%23d)'/%3E%3C/svg%3E") center / contain no-repeat;
+    opacity: 0;
+    scale: .15;
+    rotate: -45deg;
+    transition: scale .45s cubic-bezier(.3, 1.8, .5, 1), rotate .45s ease, opacity .15s ease;
+}
+.jasen:nth-child(even) .kuvakehys::after {
+    rotate: 45deg;
 }
 /* Nimi sarjakuvan kertojalaatikkona kuvan alareunan päällä */
 .jasen .kuvakehys + h2 {
@@ -627,17 +654,48 @@ body.etusivu {
     rotate: -2deg;
 }
 .jasen img {
+    position: relative;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
-    /* suurennettu, jotta kuvalla on tilaa liukua kehyksen sisällä (js/tiimi.js) */
-    transform: translateX(var(--liuku, 0%)) scale(1.15);
+    filter: brightness(0);
+    transition: filter .4s ease;
+    /* hillitty sivuttaisliuku vierittäessä (js/tiimi.js) */
+    transform: translateX(var(--liuku, 0%));
     will-change: transform;
+}
+/* Paljastus: hiiri päällä, tai kosketusnäytöllä kortti ruudun keskellä */
+@media (hover: hover) {
+    .jasen:hover img {
+        filter: none;
+    }
+    .jasen:hover .kuvakehys::after {
+        opacity: 1;
+        scale: 1;
+        rotate: -8deg;
+    }
+    .jasen:nth-child(even):hover .kuvakehys::after {
+        rotate: 9deg;
+    }
+}
+.jasen.paljastettu img {
+    filter: none;
+}
+.jasen.paljastettu .kuvakehys::after {
+    opacity: 1;
+    scale: 1;
+    rotate: -8deg;
+}
+.jasen.paljastettu:nth-child(even) .kuvakehys::after {
+    rotate: 9deg;
 }
 @media (prefers-reduced-motion: reduce) {
     .jasen img {
         transform: none;
+    }
+    .kuvakehys::after {
+        transition: none;
     }
 }
 .rooli {

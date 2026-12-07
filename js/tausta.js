@@ -1,23 +1,13 @@
-// Etusivun taustavideo: tauko/toisto-nappi (WCAG 2.2.2) ja vähennetyn liikkeen asetus.
+// Etusivun taustavideo: jos käyttäjä on pyytänyt vähemmän liikettä tai Paint-teema on päällä,
+// CSS piilottaa videon.
+// Pysäytetään se myös täällä ja tyhjennetään lähde, jottei piilotettua videota ladata turhaan.
 (() => {
     const video = document.querySelector('.tausta video');
-    const nappi = document.querySelector('.video-ohjain');
-    if (!video || !nappi) return;
+    const paint = document.documentElement.dataset.teema === 'paint';
+    if (!video || !(paint || window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
 
-    function asetaTila(tauolla) {
-        if (tauolla) {
-            video.pause();
-        } else {
-            video.play().catch(() => {});
-        }
-        nappi.setAttribute('aria-pressed', String(tauolla));
-        nappi.textContent = tauolla ? 'Play background video' : 'Pause background video';
-    }
-
-    // Jos käyttäjä on pyytänyt vähemmän liikettä, video pysyy pysäytettynä.
-    const vahennaLiiketta = window.matchMedia('(prefers-reduced-motion: reduce)');
-    asetaTila(vahennaLiiketta.matches);
-
-    nappi.hidden = false;
-    nappi.addEventListener('click', () => asetaTila(!video.paused));
+    video.pause();
+    video.removeAttribute('autoplay');
+    video.querySelectorAll('source').forEach((lahde) => lahde.remove());
+    video.load();
 })();

@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="The team behind Soijamakkaravarkaat.">
     <title>The Team - Soijamakkaravarkaat</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/style.css" id="teema-css">
+    <script src="../js/teema.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
@@ -14,7 +15,7 @@
 <body>
     <a class="ohituslinkki" href="#pääsisältö">Skip to main content</a>
     <header id="ylätunniste">
-        <a class="logonavi" href="../index.html"><img class="logo-kuva" src="../kuvat/kasarilogo.webp"
+        <a class="logonavi" href="../index.html"><img class="logo-kuva" data-paint-src="../kuvat/paint/logo.png" src="../kuvat/kasarilogo.webp"
                     alt="Soijamakkaravarkaat" width="1200" height="600"></a>
         <nav aria-label="Main">
             <ul>
@@ -25,12 +26,12 @@
     </header>
 
     <main id="pääsisältö" tabindex="-1">
-        <h1 class="herootsikko">The Team</h1>
+        <h1 class="herootsikko"><img data-paint-src="../kuvat/paint/team.png" src="../kuvat/otsikot/team.svg" alt="The Team" width="427" height="121"></h1>
         <p class="sivun-johdanto">Placeholder tiimin yhteiselle esittelylle.</p>
         <ul class="tiimi">
                 <li class="jasen">
                     <article>
-                        <div class="kuvakehys"><img src="../kuvat/tiimi-etusivu/elias.jpg" width="800" height="800" alt="Photo of Elias Keränen" loading="lazy"></div>
+                        <div class="kuvakehys"><img data-paint-src="../kuvat/paint/tiimi/elias.webp" src="../kuvat/tiimi-etusivu/elias.webp" width="800" height="800" alt="Photo of Elias Keränen" loading="lazy"></div>
                         <h2>Elias Keränen</h2>
                         <p class="rooli">Director, Actor</p>
                         <p>Placeholder tietoa henkilöstä Elias Keränen.</p>
@@ -38,7 +39,7 @@
                 </li>
                 <li class="jasen">
                     <article>
-                        <div class="kuvakehys"><img src="../kuvat/tiimi-etusivu/pyry.jpg" width="800" height="800" alt="Photo of Pyry Äikää" loading="lazy"></div>
+                        <div class="kuvakehys"><img data-paint-src="../kuvat/paint/tiimi/pyry.webp" src="../kuvat/tiimi-etusivu/pyry.webp" width="800" height="800" alt="Photo of Pyry Äikää" loading="lazy"></div>
                         <h2>Pyry Äikää</h2>
                         <p class="rooli">Director, Actor</p>
                         <p>Placeholder tietoa henkilöstä Pyry Äikää.</p>
@@ -46,7 +47,7 @@
                 </li>
                 <li class="jasen">
                     <article>
-                        <div class="kuvakehys"><img src="../kuvat/tiimi-etusivu/peetu.jpg" width="800" height="800" alt="Photo of Peetu Kaan" loading="lazy"></div>
+                        <div class="kuvakehys"><img data-paint-src="../kuvat/paint/tiimi/peetu.webp" src="../kuvat/tiimi-etusivu/peetu.webp" width="800" height="800" alt="Photo of Peetu Kaan" loading="lazy"></div>
                         <h2>Peetu Kaan</h2>
                         <p class="rooli">Director, Actor, Cinematographer, Editor</p>
                         <p>Placeholder tietoa henkilöstä Peetu Kaan.</p>
@@ -54,7 +55,7 @@
                 </li>
                 <li class="jasen">
                     <article>
-                        <div class="kuvakehys"><img src="../kuvat/tiimi-etusivu/samuli.jpg" width="800" height="800" alt="Photo of Samuli Kivelä" loading="lazy"></div>
+                        <div class="kuvakehys"><img data-paint-src="../kuvat/paint/tiimi/samuli.webp" src="../kuvat/tiimi-etusivu/samuli.webp" width="800" height="800" alt="Photo of Samuli Kivelä" loading="lazy"></div>
                         <h2>Samuli Kivelä</h2>
                         <p class="rooli">Director, Actor, Sound Designer, Composer</p>
                         <p>Placeholder tietoa henkilöstä Samuli Kivelä.</p>
@@ -69,6 +70,8 @@
         <p><a href="mailto:hello@example.com" id="maili">hello@example.com</a></p>
         <p class="tekijanoikeus"><small>&copy; 2026 Samuli Kivelä</small></p>
     </footer>
+    <script src="../js/paint.js" defer></script>
+    <button class="teemanvaihto" type="button" hidden>Switch to Paint mode</button>
     <script src="../js/tiimi.js" defer></script>
 </body>
 </html>

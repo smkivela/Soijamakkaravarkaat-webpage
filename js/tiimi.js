@@ -1,9 +1,12 @@
-// Tiimisivu: kuvat liukuvat hillitysti vasemmalta oikealle sivua vieritettäessä.
+// Tiimisivu:
+// 1) kuvat liukuvat hillitysti vasemmalta oikealle sivua vieritettäessä
+// 2) kosketusnäytöllä (ei hoveria) siluetti paljastuu, kun kortti on ruudun keskellä
 
-const MAX_LIUKU = 6; // prosenttia kuvan leveydestä kumpaankin suuntaan
+const MAX_LIUKU = 3; // prosenttia kuvan leveydestä kumpaankin suuntaan
 
 const kuvat = document.querySelectorAll('.kuvakehys img');
 const vahennaLiiketta = window.matchMedia('(prefers-reduced-motion: reduce)');
+const eiHoveria = window.matchMedia('(hover: none)');
 
 let odottaa = false;
 
@@ -31,3 +34,14 @@ function pyydaPaivitys() {
 window.addEventListener('scroll', pyydaPaivitys, { passive: true });
 window.addEventListener('resize', pyydaPaivitys);
 pyydaPaivitys();
+
+// Paljastus kosketusnäytöllä: kortti saa luokan, kun sen kuva osuu ruudun keskikaistaan
+if (eiHoveria.matches && 'IntersectionObserver' in window) {
+    const tarkkailija = new IntersectionObserver((havainnot) => {
+        havainnot.forEach((h) => {
+            h.target.closest('.jasen').classList.toggle('paljastettu', h.isIntersecting);
+        });
+    }, { rootMargin: '-35% 0px -35% 0px' });
+
+    document.querySelectorAll('.kuvakehys').forEach((kehys) => tarkkailija.observe(kehys));
+}

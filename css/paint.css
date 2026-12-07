@@ -1,0 +1,626 @@
+/* =====================================================================
+   PAINT-TEEMA: sivu näyttää 90-luvun Windows Paintilla tehdyltä.
+   Itsenäinen tyylitiedosto: js/teema.js lataa tämän style.css:n tilalle.
+   Ikkunakehys, työkalut ja paletti ovat CSS:ään upotettuja SVG-kuvia,
+   joten HTML on sama kuin kasariteemassa.
+   ===================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+    background: #008080; /* Windows 95 -työpöytä */
+    scroll-behavior: smooth;
+}
+body {
+    position: relative;
+    max-width: 1040px;
+    margin: 18px auto 70px;
+    padding: 46px 6px 6px 66px;
+    background: #c0c0c0;
+    box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf,
+                inset -2px -2px #808080, inset 2px 2px #fff;
+    color: #000;
+    font: 15px/1.5 "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Comic Neue", cursive;
+    cursor: crosshair;
+}
+
+/* Otsikkopalkki */
+body::before {
+    content: "untitled - Paint";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    right: 3px;
+    height: 20px;
+    padding: 1px 6px 0 24px;
+    font: bold 13px/18px Tahoma, "MS Sans Serif", Geneva, sans-serif;
+    color: #fff;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='14'%3E%3Cg transform='translate(0 0)'%3E%3Crect x='0' y='0' width='16' height='14' fill='%23c0c0c0'/%3E%3Cpath d='M0 13V0H15' stroke='%23fff' fill='none'/%3E%3Cpath d='M0 13.5H15.5V0' stroke='%23000' fill='none'/%3E%3Cpath d='M1 12.5H14.5V1' stroke='%23808080' fill='none'/%3E%3Crect x='4' y='9' width='6' height='2' fill='%23000'/%3E%3C/g%3E%3Cg transform='translate(16 0)'%3E%3Crect x='0' y='0' width='16' height='14' fill='%23c0c0c0'/%3E%3Cpath d='M0 13V0H15' stroke='%23fff' fill='none'/%3E%3Cpath d='M0 13.5H15.5V0' stroke='%23000' fill='none'/%3E%3Cpath d='M1 12.5H14.5V1' stroke='%23808080' fill='none'/%3E%3Crect x='3.5' y='2.5' width='8' height='7' fill='none' stroke='%23000'/%3E%3Crect x='3' y='2' width='9' height='2' fill='%23000'/%3E%3C/g%3E%3Cg transform='translate(34 0)'%3E%3Crect x='0' y='0' width='16' height='14' fill='%23c0c0c0'/%3E%3Cpath d='M0 13V0H15' stroke='%23fff' fill='none'/%3E%3Cpath d='M0 13.5H15.5V0' stroke='%23000' fill='none'/%3E%3Cpath d='M1 12.5H14.5V1' stroke='%23808080' fill='none'/%3E%3Cpath d='M4 3l7 7M11 3l-7 7' stroke='%23000' stroke-width='1.6'/%3E%3C/g%3E%3C/svg%3E") right 3px center no-repeat,
+        linear-gradient(90deg, #000080, #1084d0);
+}
+/* Valikkorivi (js/paint.js): valikot aukeavat, mutta sisältö on pelkkää huijausta */
+.paint-valikkorivi {
+    position: absolute;
+    top: 24px;
+    left: 3px;
+    right: 3px;
+    z-index: 60;
+    display: flex;
+    flex-wrap: wrap;
+    height: 20px;
+    padding: 0 2px;
+    font: 13px/20px Tahoma, "MS Sans Serif", Geneva, sans-serif;
+}
+.paint-valikko { position: relative; }
+.paint-valikkonappi {
+    padding: 0 7px;
+    font: inherit;
+    color: #000;
+    background: none;
+    border: 0;
+    cursor: default;
+}
+.paint-valikkonappi:hover { box-shadow: inset -1px -1px #808080, inset 1px 1px #fff; }
+.paint-valikkonappi[aria-expanded="true"] {
+    box-shadow: inset 1px 1px #808080, inset -1px -1px #fff;
+}
+.paint-pudotus {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 230px;
+    margin: 0;
+    padding: 3px;
+    list-style: none;
+    background: #c0c0c0;
+    box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf,
+                inset -2px -2px #808080, inset 2px 2px #fff,
+                3px 3px 0 rgba(0, 0, 0, .35);
+    white-space: nowrap;
+}
+.paint-pudotus li {
+    display: flex;
+    justify-content: space-between;
+    gap: 2em;
+    padding: 0 16px 0 20px;
+    color: #000;
+    cursor: default;
+}
+.paint-pudotus li:hover { color: #fff; background: #000080; }
+.paint-pika { opacity: .85; }
+.paint-erotin {
+    height: 0;
+    margin: 4px 2px;
+    padding: 0 !important;
+    border-top: 1px solid #808080;
+    border-bottom: 1px solid #fff;
+}
+.paint-erotin:hover { background: none !important; }
+/* Valkoinen piirtoalue: kaikki sisältö */
+#ylätunniste,
+main,
+#alatunniste {
+    background: #fff;
+    box-shadow: inset 1px 1px #808080, inset -1px -1px #dfdfdf;
+}
+#ylätunniste {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 12px 18px;
+    border-bottom: 3px dashed #ff00ff;
+}
+main {
+    display: block;
+    padding: 24px 22px 40px;
+    min-height: 60vh;
+}
+main:focus { outline: none; }
+
+/* Ohituslinkki ja fokus Windows-tyyliin */
+.ohituslinkki {
+    position: absolute;
+    top: 4px;
+    left: 70px;
+    z-index: 100;
+    padding: 2px 8px;
+    font: 13px Tahoma, sans-serif;
+    color: #000;
+    background: #ffffe1;
+    border: 1px solid #000;
+    translate: 0 -300%;
+}
+.ohituslinkki:focus { translate: 0 0; }
+:focus-visible {
+    outline: 2px dotted #000;
+    outline-offset: 3px;
+}
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Typografia: kaikki vähän väärin */
+h1, h2, h3 {
+    margin: 0 0 .5rem;
+    font-family: "Comic Sans MS", "Comic Sans", "Chalkboard SE", cursive;
+    line-height: 1.1;
+}
+h2 {
+    color: #ff00ff;
+    text-shadow: 2px 2px 0 #00ff00;
+}
+p { margin: 0 0 .6rem; }
+a { color: #0000ff; }
+a:visited { color: #800080; }
+a:hover { color: #ff0000; background: #ffff00; }
+
+/* Piirretyt kuvat: pikselit isoiksi */
+.logo-kuva,
+h1.herootsikko img {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+/* Valikko alasivuilla */
+.logonavi img {
+    display: block;
+    width: 230px;
+    height: auto;
+}
+nav ul {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+nav a {
+    display: inline-block;
+    padding: 3px 14px;
+    font: 15px Tahoma, "MS Sans Serif", Geneva, sans-serif;
+    color: #000;
+    text-decoration: none;
+    background: #c0c0c0;
+    box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff,
+                inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+}
+nav a:visited { color: #000; }
+nav a:hover { background: #000080; color: #fff; }
+nav a[aria-current="page"] {
+    box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #fff,
+                inset 2px 2px #808080, inset -2px -2px #dfdfdf;
+    text-decoration: underline;
+}
+
+/* TYÖKALULAATIKKO (js/paint.js): navigointi + piirtotyökalut vasemmassa reunassa */
+#ylätunniste nav { display: none; } /* navigointi on työkalulaatikossa */
+.paint-tyokalukehys {
+    position: absolute;
+    top: 50px;
+    bottom: 6px;
+    left: 6px;
+    width: 56px;
+    z-index: 35;
+}
+.paint-tyokalut {
+    position: sticky;
+    top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 2px;
+}
+.paint-navi {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0 0 4px;
+    padding: 0 0 6px;
+    list-style: none;
+    border-bottom: 2px groove #fff;
+}
+.paint-nappi {
+    display: grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    color: #000;
+    background: #c0c0c0;
+    border: 0;
+    box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff,
+                inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+    cursor: pointer;
+}
+.paint-nappi svg { width: 20px; height: 20px; }
+a.paint-nappi:visited { color: #000; }
+.paint-navinappi {
+    width: 52px;
+    height: auto;
+    padding: 4px 0 2px;
+    gap: 1px;
+    font: 11px/1.1 Tahoma, "MS Sans Serif", Geneva, sans-serif;
+    text-decoration: none;
+}
+.paint-navinappi:hover { background: #c0c0c0; color: #000; }
+.paint-nappi[aria-pressed="true"],
+.paint-nappi[aria-current="page"],
+.paint-nappi:active {
+    background: repeating-conic-gradient(#c0c0c0 0 25%, #fff 0 50%) 0 0 / 2px 2px;
+    box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #fff,
+                inset 2px 2px #808080, inset -2px -2px #dfdfdf;
+}
+.paint-nappi[aria-current="page"] span { font-weight: bold; }
+.paint-ruudukko {
+    display: grid;
+    grid-template-columns: 25px 25px;
+    gap: 2px;
+}
+.paint-nykyvari {
+    display: block;
+    width: 52px;
+    height: 22px;
+    margin-top: 4px;
+    background: var(--vari, #000);
+    border: 2px solid #fff;
+    outline: 1px solid #808080;
+}
+.paint-paletti {
+    display: grid;
+    grid-template-columns: repeat(4, 12px);
+    gap: 1px;
+}
+.paint-vari {
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    background: var(--vari);
+    border: 1px solid #808080;
+    cursor: pointer;
+}
+.paint-vari[aria-pressed="true"] { outline: 2px solid #000; outline-offset: 0; }
+
+/* Piirtoalue koko sivun päällä: läpäisee klikkaukset, ellei piirtotyökalua ole valittu */
+.piirtoalue {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    image-rendering: pixelated;
+}
+html.piirretaan .piirtoalue {
+    pointer-events: auto;
+    touch-action: none; /* piirtäessä sormi piirtää eikä vieritä */
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M2 22l2-6 12-12 4 4-12 12z' fill='%23ffff00' stroke='%23000'/%3E%3Cpath d='M2 22l2-6 4 4z' fill='%23000'/%3E%3C/svg%3E") 2 22, crosshair;
+}
+html[data-tyokalu="kumi"] .piirtoalue {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Crect x='1' y='1' width='18' height='18' fill='%23fff' stroke='%23000'/%3E%3C/svg%3E") 10 10, cell;
+}
+
+/* ETUSIVU */
+.tausta { display: none; } /* ei taustavideota */
+.hero {
+    text-align: center;
+    padding: 10px 0 20px;
+}
+.hero h1 { margin: 0; line-height: 0; }
+.hero .logo-kuva {
+    width: min(100%, 760px);
+    height: auto;
+}
+.viiva {
+    display: block;
+    height: 0;
+    margin: 18px auto;
+    width: 70%;
+    border-top: 6px groove #c0c0c0;
+}
+#slogan {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding: 4px 14px;
+    font: italic bold 26px "Times New Roman", Times, serif;
+    color: #ff0000;
+    background: #ffff00;
+    border: 3px dotted #0000ff;
+    rotate: -3deg;
+    animation: vilkku 1s steps(1) infinite;
+}
+@keyframes vilkku { 50% { color: #0000ff; background: #00ffff; } }
+
+.polut {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 22px;
+    margin-top: 20px;
+}
+.polku {
+    display: block;
+    padding: 16px 18px;
+    text-decoration: none;
+    color: #000;
+    background: #c0c0c0;
+    box-shadow: inset -2px -2px #0a0a0a, inset 2px 2px #fff,
+                inset -4px -4px #808080, inset 4px 4px #dfdfdf;
+}
+.polku:visited { color: #000; }
+.polku:nth-child(odd) { background: #00ffff; rotate: 1.5deg; }
+.polku:nth-child(even) { background: #ff80c0; rotate: -2deg; }
+.polku h2 { font-size: 30px; color: #0000ff; text-shadow: 2px 2px 0 #ffff00; }
+.polku p { margin: 0; }
+.polku:hover {
+    background: #ffff00;
+    box-shadow: inset 2px 2px #0a0a0a, inset -2px -2px #fff,
+                inset 4px 4px #808080, inset -4px -4px #dfdfdf;
+}
+
+/* ALASIVUJEN OTSIKOT */
+h1.herootsikko {
+    margin: 0 0 6px;
+    line-height: 0;
+}
+h1.herootsikko img {
+    width: auto;
+    height: clamp(80px, 18vw, 150px);
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left center;
+}
+.sivun-johdanto {
+    font: italic 18px "Times New Roman", Times, serif;
+    color: #008000;
+    margin-bottom: 26px;
+}
+
+/* ELOKUVAT */
+.elokuvat {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    gap: 28px 20px;
+    align-items: start;
+}
+.juliste {
+    position: relative;
+    display: block;
+    aspect-ratio: 2 / 3;
+    border: 5px ridge #ff00ff;
+    background: #000;
+}
+.juliste img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.juliste::after {
+    content: "CLICK HERE!!!" / "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    padding: 4px 8px;
+    white-space: nowrap;
+    font: bold 18px "Comic Sans MS", "Comic Sans", cursive;
+    color: #ffff00;
+    background: #ff0000;
+    border: 2px solid #000;
+    rotate: -8deg;
+    opacity: 0;
+}
+.juliste:hover::after,
+.juliste:focus-visible::after {
+    opacity: 1;
+    animation: vilkku-nappi .5s steps(1) infinite;
+}
+@keyframes vilkku-nappi { 50% { color: #ff0000; background: #ffff00; } }
+.elokuva h2 { margin-top: 10px; font-size: 22px; }
+.elokuva.valittu .juliste { border-style: dashed; border-color: #00ff00; }
+
+.soitin {
+    margin-top: 30px;
+    padding: 4px;
+    background: #c0c0c0;
+    box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff,
+                inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+    scroll-margin-top: 10px;
+}
+.soitin .kehys {
+    aspect-ratio: 16 / 9;
+    background: #000;
+}
+.soitin iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+.tiedot { padding: 8px 10px 6px; }
+.tiedot h2 { font-size: 22px; }
+.tiedot h2:focus { outline: 2px dotted #000; }
+
+/* Windows-napit */
+.sulje,
+.teemanvaihto {
+    padding: 4px 16px;
+    font: 14px Tahoma, "MS Sans Serif", Geneva, sans-serif;
+    color: #000;
+    background: #c0c0c0;
+    border: 0;
+    box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff,
+                inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+    cursor: pointer;
+}
+.sulje:active,
+.teemanvaihto:active {
+    box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #fff,
+                inset 2px 2px #808080, inset -2px -2px #dfdfdf;
+}
+/* Teemanvaihto on Käynnistä-nappi tehtäväpalkissa */
+.teemanvaihto {
+    position: fixed;
+    left: 4px;
+    bottom: 4px;
+    z-index: 50;
+    font-weight: bold;
+}
+.teemanvaihto::before {
+    content: "";
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 6px;
+    vertical-align: -1px;
+    background: conic-gradient(#ff0000 0 25%, #00ff00 0 50%, #ffff00 0 75%, #0000ff 0);
+}
+/* tehtäväpalkki ruudun alareunaan */
+html::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 34px;
+    z-index: 40;
+    background: #c0c0c0;
+    box-shadow: inset 0 1px #dfdfdf, inset 0 2px #fff;
+}
+
+/* TIIMI */
+.tiimi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 30px 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.kuvakehys {
+    aspect-ratio: 1 / 1;
+    margin-bottom: 8px;
+    border: 3px solid #000;
+    background: #fff;
+}
+.jasen:nth-child(odd) .kuvakehys { rotate: -1.5deg; }
+.jasen:nth-child(even) .kuvakehys { rotate: 2deg; }
+/* Paint-teemassa omat piirretyt tiimikuvat (kuvat/paint/tiimi/), vaihtaa js/teema.js */
+.kuvakehys img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: none !important; /* ei kasariteeman liukua */
+}
+.jasen h2 {
+    display: inline-block;
+    font-size: 20px;
+    color: #ff0000;
+    text-shadow: none;
+    background: #ffff00;
+    padding: 0 6px;
+}
+.rooli {
+    font: bold italic 15px "Times New Roman", Times, serif;
+    color: #008080;
+}
+
+/* ALATUNNISTE: piirtoalueen loppu, paletti ja tilarivi */
+#alatunniste {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 0;
+    padding: 30px 20px 0;
+    text-align: center;
+    border-top: 3px dashed #00ff00;
+}
+#alatunniste h2 {
+    font-size: 38px;
+    color: transparent;
+    text-shadow: none;
+    background: linear-gradient(90deg, #ff0000, #ff8000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-stroke: 1px #000;
+    transform: skewX(-12deg) rotate(-3deg);
+}
+#maili { font-size: 18px; font-weight: bold; }
+.tekijanoikeus { font-size: 12px; color: #808080; }
+/* Väripaletti */
+#alatunniste::before {
+    content: "";
+    order: 98;
+    align-self: stretch;
+    height: 32px;
+    margin: 26px -20px 0;
+    background: #c0c0c0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='258' height='32'%3E%3Crect x='0' y='0' width='30' height='32' fill='%23c0c0c0'/%3E%3Cpath d='M0 31V0H29' stroke='%23808080' fill='none'/%3E%3Cpath d='M0 31.5H29.5V0' stroke='%23000' fill='none'/%3E%3Cpath d='M1 30.5H28.5V1' stroke='%23fff' fill='none'/%3E%3Crect x='14' y='14' width='11' height='11' fill='%23fff' stroke='%23808080'/%3E%3Crect x='6' y='6' width='11' height='11' fill='%23000' stroke='%23fff'/%3E%3Crect x='34' y='0' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='35.5' y='1.5' width='13' height='13' fill='%23000000' stroke='%23808080'/%3E%3Crect x='50' y='0' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='51.5' y='1.5' width='13' height='13' fill='%23808080' stroke='%23808080'/%3E%3Crect x='66' y='0' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='67.5' y='1.5' width='13' height='13' fill='%23800000' stroke='%23808080'/%3E%3Crect x='82' y='0' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='83.5' y='1.5' width='13' height='13' fill='%23808000' stroke='%23808080'/%3E%3Crect x='98' y='0' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='99.5' y='1.5' width='13' height='13' fill='%23008000' stroke='%23808080'/%3E%3Crect x='114' y='0' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='115.5' y='1.5' width='13' height='13' fill='%23008080' stroke='%23808080'/%3E%3Crect x='130' y='0' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='131.5' y='1.5' width='13' height='13' fill='%23000080' stroke='%23808080'/%3E%3Crect x='146' y='0' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='147.5' y='1.5' width='13' height='13' fill='%23800080' stroke='%23808080'/%3E%3Crect x='162' y='0' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='163.5' y='1.5' width='13' height='13' fill='%23808040' stroke='%23808080'/%3E%3Crect x='178' y='0' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='179.5' y='1.5' width='13' height='13' fill='%23004040' stroke='%23808080'/%3E%3Crect x='194' y='0' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='195.5' y='1.5' width='13' height='13' fill='%230080FF' stroke='%23808080'/%3E%3Crect x='210' y='0' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='211.5' y='1.5' width='13' height='13' fill='%23004080' stroke='%23808080'/%3E%3Crect x='226' y='0' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='227.5' y='1.5' width='13' height='13' fill='%238000FF' stroke='%23808080'/%3E%3Crect x='242' y='0' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='243.5' y='1.5' width='13' height='13' fill='%23804000' stroke='%23808080'/%3E%3Crect x='34' y='16' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='35.5' y='17.5' width='13' height='13' fill='%23FFFFFF' stroke='%23808080'/%3E%3Crect x='50' y='16' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='51.5' y='17.5' width='13' height='13' fill='%23C0C0C0' stroke='%23808080'/%3E%3Crect x='66' y='16' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='67.5' y='17.5' width='13' height='13' fill='%23FF0000' stroke='%23808080'/%3E%3Crect x='82' y='16' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='83.5' y='17.5' width='13' height='13' fill='%23FFFF00' stroke='%23808080'/%3E%3Crect x='98' y='16' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='99.5' y='17.5' width='13' height='13' fill='%2300FF00' stroke='%23808080'/%3E%3Crect x='114' y='16' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='115.5' y='17.5' width='13' height='13' fill='%2300FFFF' stroke='%23808080'/%3E%3Crect x='130' y='16' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='131.5' y='17.5' width='13' height='13' fill='%230000FF' stroke='%23808080'/%3E%3Crect x='146' y='16' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='147.5' y='17.5' width='13' height='13' fill='%23FF00FF' stroke='%23808080'/%3E%3Crect x='162' y='16' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='163.5' y='17.5' width='13' height='13' fill='%23FFFF80' stroke='%23808080'/%3E%3Crect x='178' y='16' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='179.5' y='17.5' width='13' height='13' fill='%2300FF80' stroke='%23808080'/%3E%3Crect x='194' y='16' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='195.5' y='17.5' width='13' height='13' fill='%2380FFFF' stroke='%23808080'/%3E%3Crect x='210' y='16' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='211.5' y='17.5' width='13' height='13' fill='%238080FF' stroke='%23808080'/%3E%3Crect x='226' y='16' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='227.5' y='17.5' width='13' height='13' fill='%23FF0080' stroke='%23808080'/%3E%3Crect x='242' y='16' width='16' height='16' fill='%23c0c0c0'/%3E%3Crect x='243.5' y='17.5' width='13' height='13' fill='%23FF8040' stroke='%23808080'/%3E%3C/svg%3E") 4px 0 no-repeat;
+    box-shadow: 0 0 0 4px #c0c0c0;
+}
+/* Tilarivi */
+#alatunniste::after {
+    content: attr(data-tila);
+    order: 99;
+    align-self: stretch;
+    margin: 8px -20px 0;
+    padding: 2px 6px;
+    text-align: left;
+    font: 12px Tahoma, "MS Sans Serif", Geneva, sans-serif;
+    color: #000;
+    background: #c0c0c0;
+    box-shadow: inset 1px 1px #808080, inset -1px -1px #fff;
+}
+
+/* Kapea näyttö: työkalulaatikko pois, ettei sisältö ahdistu */
+@media (max-width: 600px) {
+    body {
+        margin: 0 0 40px;
+        padding-left: 6px;
+    }
+    .paint-pudotus { min-width: 200px; }
+    .paint-valikko:nth-last-child(-n+2) .paint-pudotus { left: auto; right: 0; }
+    .paint-tyokalukehys {
+        position: sticky;
+        top: 0;
+        width: auto;
+        margin: 0 -6px 4px;
+        background: #c0c0c0;
+        border-bottom: 2px groove #fff;
+    }
+    .paint-tyokalut {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        padding: 4px 6px;
+    }
+    .paint-navi {
+        flex-direction: row;
+        margin: 0;
+        padding: 0 6px 0 0;
+        border-bottom: 0;
+        border-right: 2px groove #fff;
+    }
+    .paint-ruudukko { grid-template-columns: repeat(5, 25px); }
+    main { padding: 16px 12px 30px; }
+    .elokuvat { gap: 20px 12px; }
+    .paint-nykyvari { width: 22px; margin: 0; }
+    .paint-paletti { grid-template-columns: repeat(8, 12px); }
+    .logonavi img { width: 170px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    #slogan,
+    .juliste:hover::after,
+    .juliste:focus-visible::after { animation: none; }
+}
+
+/* Kasariteeman kuvat piiloon siihen asti, kunnes js/teema.js vaihtaa Paint-versiot tilalle */
+img[data-paint-src]:not([src*="paint/"]) { visibility: hidden; }
